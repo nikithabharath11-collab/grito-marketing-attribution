@@ -34,7 +34,10 @@ deck = subprocess.run(["pdftotext", "-layout", str(next((ROOT/"deck").glob("*.pd
 readme = (ROOT / "README.md").read_text()
 out = ["# Number check: deck and README vs executed notebook outputs", "",
        "Every numeric token in the deck PDF and the README key findings is matched against the outputs of `notebooks/grito_attribution_analysis.ipynb`, allowing for display rounding. Tokens not found directly are listed with their derivation.", ""]
-for name, text in [("Deck PDF", deck), ("README", readme.split("## Repository layout")[0])]:
+import html as _h
+doc = re.sub(r"<[^>]+>", " ", _h.unescape((ROOT / "submission" / "Grito Labs Multi-Channel Attribution - B Nikitha.html").read_text()))
+doc = re.sub(r"https?://\S+|github\.com\S*|[\w-]+\.github\.io\S*|[A-Za-z0-9_-]{25,}", " ", doc)
+for name, text in [("Deck PDF", deck), ("README", readme.split("## Repository layout")[0]), ("Submission Google Doc", doc)]:
     toks, miss = check(name, text)
     out += [f"## {name}", f"* numeric tokens checked: {len(toks)}", f"* not found verbatim in notebook outputs: {len(set(miss))}", ""]
     out += [f"  * `{m}`" for m in sorted(set(miss), key=lambda x: float(norm(x)))]

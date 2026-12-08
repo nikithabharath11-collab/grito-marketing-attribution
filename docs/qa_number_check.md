@@ -8,6 +8,11 @@ Every numeric token in the deck PDF and the README key findings is matched again
 
 
 ## README
-* numeric tokens checked: 94
+* numeric tokens checked: 95
+* not found verbatim in notebook outputs: 0
+
+
+## Submission Google Doc
+* numeric tokens checked: 115
 * not found verbatim in notebook outputs: 0
 

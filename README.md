@@ -5,7 +5,7 @@ Built by **B Nikitha**, B.Tech CSE, VIT Vellore
 
 **Live dashboard:** https://nikithabharath11-collab.github.io/grito-marketing-attribution/
 **Notebook:** [`notebooks/grito_attribution_analysis.ipynb`](notebooks/grito_attribution_analysis.ipynb) (executed, with outputs)
-**Findings deck (PDF, 14 slides):** [`deck/Grito_Labs_Multi-Channel_Attribution_Findings_B_Nikitha.pdf`](deck/Grito_Labs_Multi-Channel_Attribution_Findings_B_Nikitha.pdf)
+**Findings deck (PDF, 14 slides):** [`deck/Grito_Labs_Multi-Channel_Attribution_Findings_B_Nikitha.pdf`](deck/Grito_Labs_Multi-Channel_Attribution_Findings_B_Nikitha.pdf) · [Google Drive copy](https://drive.google.com/file/d/1VjezuoGzPGEUdRxCo6TIAI1Swx2sS1Jz/view)
 
 An end-to-end, SQL-first framework that answers four questions: which channels and campaigns really drive revenue, how much credit each touchpoint deserves, what paid media returns, and where the next dollar should go.
 

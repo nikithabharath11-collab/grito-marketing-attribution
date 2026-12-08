@@ -1,0 +1,59 @@
+<html><head><meta charset="utf-8"><title>Grito Labs Multi-Channel Attribution - B Nikitha</title></head><body style="font-family:Arial">
+<h1>Grito Labs Multi-Channel Attribution - B Nikitha</h1>
+<p><b>Corporate project:</b> Grito Lab, Multi-Channel Marketing Analytics &amp; Attribution Framework<br>
+<b>Submitted by:</b> B Nikitha, B.Tech CSE, VIT Vellore, Techfest IIT Bombay 2026 Campus Ambassador</p>
+
+<h2>Submission links</h2>
+<table border="1" cellpadding="6" style="border-collapse:collapse">
+<tr><td><b>GitHub repository</b> (SQL, Python, notebook, docs)</td><td><a href="https://github.com/nikithabharath11-collab/grito-marketing-attribution">github.com/nikithabharath11-collab/grito-marketing-attribution</a></td></tr>
+<tr><td><b>Live dashboard</b></td><td><a href="https://nikithabharath11-collab.github.io/grito-marketing-attribution/">nikithabharath11-collab.github.io/grito-marketing-attribution</a></td></tr>
+<tr><td><b>Analysis notebook</b> (executed, with outputs and charts)</td><td><a href="https://github.com/nikithabharath11-collab/grito-marketing-attribution/blob/main/notebooks/grito_attribution_analysis.ipynb">notebooks/grito_attribution_analysis.ipynb</a></td></tr>
+<tr><td><b>Findings deck</b> (PDF, 14 slides)</td><td><a href="https://drive.google.com/file/d/1VjezuoGzPGEUdRxCo6TIAI1Swx2sS1Jz/view">Grito Labs Multi-Channel Attribution - Findings Deck (Google Drive)</a></td></tr>
+<tr><td><b>SQL queries</b> (10 files, DuckDB)</td><td><a href="https://github.com/nikithabharath11-collab/grito-marketing-attribution/tree/main/sql">/sql</a></td></tr>
+<tr><td><b>Methodology &amp; assumptions</b></td><td><a href="https://github.com/nikithabharath11-collab/grito-marketing-attribution/blob/main/docs/methodology.md">docs/methodology.md</a></td></tr>
+<tr><td><b>Data model &amp; KPI dictionary</b></td><td><a href="https://github.com/nikithabharath11-collab/grito-marketing-attribution/blob/main/docs/data_model.md">docs/data_model.md</a></td></tr>
+<tr><td><b>Number check</b> (deck vs notebook)</td><td><a href="https://github.com/nikithabharath11-collab/grito-marketing-attribution/blob/main/docs/qa_number_check.md">docs/qa_number_check.md</a></td></tr>
+</table>
+
+<h2>1. Executive summary</h2>
+<p>Paid media in this business is <b>mis-allocated, not under-funded</b>. Referral and Organic Search produce 73.3% of revenue with no media cost. Paid Search returns a ROAS of only 0.70–0.95 across seven attribution models at a $1.31 CPC, because one campaign (AW - YouTube Brand) takes 43% of tagged paid-search spend at ROAS 0.06. A budget-neutral reshuffle projects <b>+46.4% paid-search revenue</b> (range +28.5% to +67.3%). On the display side, rebalancing 11.2% of budget across efficiency quintiles projects <b>+8.9% conversions</b> (range +5.7% to +12.3%).</p>
+
+<h2>2. Data (real, public; nothing fabricated)</h2>
+<ul>
+<li><b>A. Google Analytics 360 sample, Google Merchandise Store</b>: Kaggle "Google Analytics Customer Revenue Prediction" test_v2, from Google's BigQuery GA360 sample. It has 401,589 sessions (401,112 after removing duplicates) and 296,530 users from 1 May to 15 Oct 2018, with channel, campaign and revenue. It has no cost data. Usage follows Kaggle and Google terms; the raw data is not redistributed.</li>
+<li><b>B. Criteo Attribution Modeling for Bidding</b> (Diemert et al., AdKDD 2017, CC BY-NC-SA 4.0): 16,468,027 display impressions across 675 campaigns over 30 days, with real clicks, cost and attributed conversions in transformed units. It is used for CTR, CPC, CPA and ROAS-index campaign efficiency.</li>
+<li><b>Assumptions</b> (each held in a SQL table with its source and low/high values): GA paid spend = paid sessions × benchmark CPC (Paid Search $1.31, Display $0.55 CPC-equivalent, Affiliates at a 10% commission); 40% gross margin for CLV; response curve outcome ∝ spend^0.6 (sensitivity 0.4/0.8).</li>
+</ul>
+
+<h2>3. Approach</h2>
+<ol>
+<li><b>Data model in SQL (DuckDB):</b> raw → stg_sessions / stg_impressions → int_touchpoints → int_journeys → mart_* tables. Data-quality decisions: 1,700 zero-revenue transactions (96% Direct) are excluded from conversions, 477 duplicate sessions are removed, and 35,210 Referral sessions with a masked source are flagged.</li>
+<li><b>Channel performance and KPIs:</b> sessions, CR, AOV, revenue per session, bounce rate and monthly trends; CTR, CPC, CPM, CVR and CPA from the Criteo logs; ROAS, CPA, CAC and break-even CPC for the paid channels; CLV by acquisition channel.</li>
+<li><b>Journeys:</b> each user's sessions are split after every purchase with a 30-day lookback, giving 298,623 journeys, 4,586 of them converting. Outputs: path length, time to convert, top paths and assist ratios.</li>
+<li><b>Seven attribution models side by side:</b> first-touch, last-touch, linear, time-decay (7-day half-life), position-based (40/20/40), Markov chain (removal effect via the absorbing chain, allocated path by path) and Shapley value (exact over 2^7 coalitions). A QA check confirms every model distributes exactly 4,586 conversions.</li>
+<li><b>Campaign ranking:</b> GA paid campaigns by revenue per session and ROAS; 579 Criteo campaigns with at least 1,000 clicks by a composite score (40% ROAS index, 30% CPA, 20% value contribution, 10% CTR), split into quintiles.</li>
+<li><b>Budget reallocation:</b> budget-neutral scenarios with a diminishing-returns response curve and sensitivity analysis.</li>
+</ol>
+
+<h2>4. Key findings</h2>
+<ol>
+<li><b>Referral + Organic Search = 73.3% of revenue.</b> Referral turns 14.8% of sessions into 43.9% of revenue ($4.12 per session). Social and Affiliates bring 11.9% of sessions but 0.34% of revenue.</li>
+<li><b>Re-engagement drives conversion.</b> Journey conversion rate rises from 0.95% at 1 session to 6.73% at 4 sessions. 49.4% of conversions need more than one visit, but only 11.2% cross channels.</li>
+<li><b>Attribution matters most for the small, paid channels.</b> Across the 7 models, Referral and Organic move by at most 5.3% and Direct by up to +21.8%. Display ranges from −34.0% (Markov) to +6.6% (Shapley) vs last-touch, and it has the highest assist ratio (0.57), so last-touch undervalues it.</li>
+<li><b>Paid Search does not pay back at the current mix.</b> ROAS is 0.70–0.95 and the break-even CPC is $0.92 (Markov). CAC of $104–130 is about 2x the $57 12-month margin CLV of the customers it acquires. Display clears ROAS 1 under every model (1.05–1.53).</li>
+<li><b>Top and bottom campaigns.</b> AW - Office, Bags, Google Brand and Apparel return a ROAS of 1.77–2.96. AW - YouTube Brand (ROAS 0.06), Run of Network, Smart Display and the Similar-Audience lines produced little or no revenue. In display, the top quintile earns 3.3x the ROAS index of the bottom at 1/11 of the CPA, yet Q4 still takes 25.1% of spend.</li>
+</ol>
+
+<h2>5. Recommendations and optimisation strategy</h2>
+<ol>
+<li><b>Paid search reshuffle (budget-neutral):</b> move 43.2% of spend out of campaigns with ROAS below 0.5 into the four Scale campaigns. Projected revenue +46.4% (range +28.5% to +67.3%), with ROAS rising from 0.96 to 1.40.</li>
+<li><b>Display quintile rebalance:</b> cut Q5 by 50% and Q4 by 25%, and fund Q1–Q2. Projected +8.9% conversions (range +5.7% to +12.3%) and +4.8% value at flat cost.</li>
+<li><b>Grow Referral and Organic:</b> partner and referral programmes, plus SEO content for the categories that convert in paid search.</li>
+<li><b>Retention and re-engagement:</b> remarketing, email capture and post-purchase flows (the repeat rate is under 10% for every major channel).</li>
+<li><b>Stop buying low-intent volume:</b> re-brief the Data Share Promo affiliates on intent, and judge YouTube on assisted conversions rather than ROAS.</li>
+<li><b>Measurement standard:</b> Shapley for budgeting, Markov as a challenger, and last-touch for platform reconciliation. Import real ad cost, set bid caps at the break-even CPC, and validate with geo or holdout lift tests.</li>
+</ol>
+
+<h2>6. Caveats</h2>
+<p>GA cost is derived from benchmark CPCs (2016–2026 sources applied to 2018 traffic), so absolute ROAS is indicative, while campaign rankings within a channel do not depend on CPC. Cookie-level journeys miss cross-device paths. The public GA export is obfuscated. Criteo cost and value are transformed units and its CTR (about 36%) is inflated by sub-sampling, so the two datasets are never mixed. Attribution is correlational, so large budget shifts should be confirmed with lift tests.</p>
+</body></html>
