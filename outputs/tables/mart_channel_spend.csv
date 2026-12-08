@@ -1,0 +1,4 @@
+channel,sessions,cost_model,spend_base,spend_low,spend_high
+Paid Search,12825,CPC,16800.75,8464.5,29754.0
+Display,7075,CPC-equivalent,3891.25,1981.0,18678.0
+Affiliates,10809,commission % of revenue,68.1,34.05,102.15

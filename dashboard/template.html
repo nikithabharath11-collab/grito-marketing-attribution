@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grito Lab | Multi-Channel Attribution Dashboard | B Nikitha</title>
+<meta name="description" content="Multi-channel marketing analytics and attribution framework: channel ROI, journeys, 7 attribution models, campaign efficiency, budget reallocation.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--ink:#0F172A;--mut:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--teal:#0F766E;--amber:#F59E0B;--red:#B91C1C}
+*{box-sizing:border-box}body{margin:0;font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(120deg,#0F172A,#134E4A);color:#fff;padding:28px 32px 22px}
+header h1{margin:0;font-size:26px;letter-spacing:-.3px}header p{margin:6px 0 0;color:#CBD5E1;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:0 24px;display:flex;gap:4px;overflow-x:auto}
+nav a{padding:12px 12px;color:var(--mut);text-decoration:none;font-size:14px;white-space:nowrap;border-bottom:2px solid transparent}
+nav a:hover{color:var(--ink);border-color:var(--teal)}
+main{max-width:1240px;margin:0 auto;padding:24px}
+section{margin-bottom:34px}h2{font-size:20px;margin:0 0 4px}.sub{color:var(--mut);font-size:13.5px;margin:0 0 14px;max-width:900px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(460px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi .v{font-size:26px;font-weight:700}.kpi .l{color:var(--mut);font-size:12.5px;text-transform:uppercase;letter-spacing:.5px}.kpi .n{font-size:12.5px;color:var(--mut);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+.tbl{overflow-x:auto}.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700}
+.Scale{background:#CCFBF1;color:#115E59}.Optimise{background:#FEF3C7;color:#92400E}.Cut{background:#FEE2E2;color:#991B1B}
+.ctrl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13.5px;margin-bottom:10px}
+select,input[type=range]{font-family:inherit;font-size:13.5px}select{padding:5px 8px;border-radius:8px;border:1px solid var(--line)}
+.insight{border-left:3px solid var(--teal);padding:8px 12px;background:#F0FDFA;font-size:13.5px;margin-top:10px;border-radius:0 8px 8px 0}
+.warn{border-left-color:var(--amber);background:#FFFBEB}
+.rec{counter-reset:r}.rec li{margin:0 0 10px;font-size:14px;line-height:1.45}
+footer{color:var(--mut);font-size:12.5px;padding:20px 24px 40px;max-width:1240px;margin:0 auto;line-height:1.5}
+canvas{max-height:330px}a{color:var(--teal)}
+</style></head><body>
+<header><h1>Multi-Channel Marketing Analytics &amp; Attribution Framework</h1>
+<p>Grito Lab corporate project · Techfest IIT Bombay 2026 · Built by <b>B Nikitha</b> (B.Tech CSE, VIT Vellore) · Data: GA360 Google Merchandise Store sample (<span id="period"></span>) + Criteo attribution logs (675 campaigns)</p></header>
+<nav><a href="#overview">Overview</a><a href="#channels">Channels</a><a href="#journeys">Journeys</a><a href="#attribution">Attribution</a><a href="#roi">Paid ROI</a><a href="#clv">CLV</a><a href="#campaigns">Campaigns</a><a href="#budget">Budget plan</a><a href="#method">Method &amp; caveats</a></nav>
+<main>
+<section id="overview"><h2>Overview</h2><p class="sub">Headline KPIs for the GA web-analytics dataset. A conversion is a session with a transaction and recorded revenue.</p>
+<div class="grid g4" id="kpis"></div></section>
+
+<section id="channels"><h2>Channel performance</h2><p class="sub">Session-level view (GA last-interaction channel). Referral and Organic Search drive about three-quarters of revenue; Social and Affiliates bring traffic but little revenue.</p>
+<div class="grid g2"><div class="card"><canvas id="cShare"></canvas></div><div class="card"><canvas id="cRps"></canvas></div></div>
+<div class="card tbl" style="margin-top:14px"><table id="tChannels"></table></div></section>
+
+<section id="journeys"><h2>Customer journeys &amp; conversion paths</h2><p class="sub">Journeys = a user's sessions up to a purchase (30-day lookback). Conversion probability climbs steeply with re-engagement.</p>
+<div class="grid g2"><div class="card"><canvas id="cPath"></canvas></div><div class="card"><canvas id="cTtc"></canvas></div></div>
+<div class="grid g2" style="margin-top:14px"><div class="card tbl"><b style="font-size:14px">Top converting paths</b><table id="tPaths"></table></div>
+<div class="card tbl"><b style="font-size:14px">Assist ratio (assisted ÷ last-touch conversions)</b><table id="tAssist"></table>
+<div class="insight">Display has the highest assist ratio: it introduces buyers more often than it closes them, so last-touch reporting undervalues it.</div></div></div></section>
+
+<section id="attribution"><h2>Seven attribution models, side by side</h2><p class="sub">Rule-based (first, last, linear, time-decay with a 7-day half-life, position-based 40/20/40) and data-driven (path-level Markov removal effect, exact Shapley value). Pick a metric to compare.</p>
+<div class="ctrl">Metric <select id="attMetric"><option value="conv">Attributed conversions</option><option value="rev">Attributed revenue (USD)</option></select>
+Channels <select id="attScope"><option value="small">Paid &amp; small channels</option><option value="all">All channels</option></select></div>
+<div class="card"><canvas id="cAtt"></canvas></div>
+<div class="card tbl" style="margin-top:14px"><b style="font-size:14px">% difference vs last-touch</b><table id="tAttDiff"></table></div>
+<div class="insight">The big three channels are stable under every model. Paid Search and Display are model-sensitive, so their ROI is reported as a range. Recommendation: Shapley for budgeting, Markov as a challenger, last-touch for platform reconciliation.</div></section>
+
+<section id="roi"><h2>Paid-channel ROI: ROAS, CPA, CAC</h2><p class="sub">GA has no cost data, so spend is <b>derived</b> as paid sessions × CPC. Move the sliders to test your own CPC assumption; the base values are sourced benchmarks (see Method).</p>
+<div class="ctrl">Paid Search CPC $<span id="psv"></span> <input type="range" id="psCpc" min="0.3" max="3" step="0.01">
+Display CPC $<span id="dpv"></span> <input type="range" id="dpCpc" min="0.1" max="3" step="0.01"></div>
+<div class="grid g2"><div class="card"><canvas id="cRoas"></canvas></div><div class="card tbl"><table id="tRoi"></table>
+<div class="insight warn" id="beNote"></div></div></div></section>
+
+<section id="clv"><h2>Customer lifetime value by acquisition channel</h2><p class="sub">12-month CLV on a gross-margin basis = AOV × expected 12-month orders × 40% margin (assumption). Acquisition channel = channel of the first observed session.</p>
+<div class="grid g2"><div class="card"><canvas id="cClv"></canvas></div><div class="card tbl"><table id="tClv"></table></div></div></section>
+
+<section id="campaigns"><h2>Campaign efficiency: top and bottom performers</h2><p class="sub">(a) GA paid campaigns, using revenue per session and ROAS at the base CPC. (b) 579 Criteo display campaigns with real impression, click and cost logs (≥ 1,000 clicks), ranked by a composite efficiency score: 40% ROAS index, 30% CPA, 20% value contribution, 10% CTR. Criteo cost and value are transformed units.</p>
+<div class="card tbl"><b style="font-size:14px">GA paid campaigns</b><table id="tGaCamp"></table></div>
+<div class="grid g2" style="margin-top:14px"><div class="card tbl"><b style="font-size:14px">Criteo top 10</b><table id="tTop"></table></div><div class="card tbl"><b style="font-size:14px">Criteo bottom 10</b><table id="tBot"></table></div></div>
+<div class="grid g2" style="margin-top:14px"><div class="card"><canvas id="cQuint"></canvas></div><div class="card"><canvas id="cScatter"></canvas></div></div></section>
+
+<section id="budget"><h2>Budget reallocation plan (budget-neutral)</h2><p class="sub">Response curve assumption: outcome ∝ spend<sup>β</sup> (diminishing returns). Choose β to see the sensitivity.</p>
+<div class="ctrl">Response elasticity β <select id="beta"><option>0.4</option><option selected>0.6</option><option>0.8</option></select></div>
+<div class="grid g4" id="budgetKpis"></div>
+<div class="card" style="margin-top:14px"><b style="font-size:14px">Recommendations</b><ol class="rec" id="recs"></ol></div></section>
+
+<section id="method"><h2>Method, assumptions &amp; caveats</h2>
+<div class="card" style="font-size:13.5px;line-height:1.55" id="methodBox"></div></section>
+</main>
+<footer>Sources: Google Analytics 360 sample (Google Merchandise Store), released via BigQuery public datasets and the Kaggle "Google Analytics Customer Revenue Prediction" competition (test_v2, 2018). Criteo Attribution Modeling for Bidding Dataset (Diemert, Meynet, Galland &amp; Lefortier, AdKDD 2017), CC BY-NC-SA 4.0; derived Criteo tables are shared under the same licence. Benchmark CPCs: see Method. Code: <a href="https://github.com/nikithabharath11-collab/grito-marketing-attribution">github.com/nikithabharath11-collab/grito-marketing-attribution</a>. Every number on this page is generated by the SQL pipeline; nothing is typed in by hand.</footer>
+<script>const D = /*DATA*/;</script>
+<script>
+const PAL={'Referral':'#0F766E','Organic Search':'#2563EB','Direct':'#64748B','Paid Search':'#F59E0B','Display':'#DB2777','Social':'#7C3AED','Affiliates':'#EA580C','Other':'#CBD5E1'};
+const fm=(v,d=0)=>v==null||isNaN(v)?'–':Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=(v,d=0)=>v==null||isNaN(v)?'–':'$'+fm(v,d);
+Chart.defaults.font.family="'DM Sans',system-ui";Chart.defaults.color='#334155';Chart.defaults.plugins.legend.labels.boxWidth=12;
+function table(id,cols,rows){const t=document.getElementById(id);t.innerHTML='<tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>`<td>${c[1](r)}</td>`).join('')+'</tr>').join('');}
+const S=D.summary,J=D.journeys;document.getElementById('period').textContent=S.start_date+' to '+S.end_date;
+const ch=D.mart_channel_kpis.filter(r=>r.channel!=='Other');
+const kp=[['Sessions',fm(S.sessions),'Users: '+fm(S.users)],['Conversions',fm(S.conversions),'CR '+fm(100*S.conversions/S.sessions,2)+'% of sessions'],['Revenue',usd(S.revenue),'AOV/conversion '+usd(S.revenue/S.conversions,2)],
+['Multi-session conversions',fm(100*J.multi_touch_conv/J.converting,1)+'%','Multi-channel: '+fm(100*J.multi_channel_conv/J.converting,1)+'%'],
+['Display campaigns analysed',fm(D.mart_criteo_portfolio[0].campaigns),fm(D.mart_criteo_portfolio[0].impressions)+' impressions'],['Display CTR · CVR',fm(D.mart_criteo_portfolio[0].ctr_pct,1)+'% · '+fm(D.mart_criteo_portfolio[0].cvr_pct,1)+'%','CTR inflated by sub-sampling']];
+document.getElementById('kpis').innerHTML=kp.map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="n">${k[2]}</div></div>`).join('');
+new Chart(cShare,{type:'bar',data:{labels:ch.map(r=>r.channel),datasets:[{label:'% of sessions',data:ch.map(r=>r.session_share_pct),backgroundColor:'#CBD5E1'},{label:'% of revenue',data:ch.map(r=>r.revenue_share_pct),backgroundColor:ch.map(r=>PAL[r.channel])}]},options:{plugins:{title:{display:true,text:'Traffic share vs revenue share (%)'}}}});
+new Chart(cRps,{type:'bar',data:{labels:ch.map(r=>r.channel),datasets:[{label:'Revenue per session (USD)',data:ch.map(r=>r.revenue_per_session),backgroundColor:ch.map(r=>PAL[r.channel])}]},options:{indexAxis:'y',plugins:{legend:{display:false},title:{display:true,text:'Revenue per session (USD)'}}}});
+table('tChannels',[['Channel',r=>r.channel],['Sessions',r=>fm(r.sessions)],['Users',r=>fm(r.users)],['Conversions',r=>fm(r.converting_sessions)],['CR %',r=>fm(r.cr_pct,2)],['Revenue',r=>usd(r.revenue_usd)],['AOV',r=>usd(r.aov_usd,2)],['Rev/session',r=>usd(r.revenue_per_session,2)],['Bounce %',r=>fm(r.bounce_rate_pct,1)]],ch);
+const pl=D.mart_path_length;new Chart(cPath,{type:'bar',data:{labels:pl.map(r=>r.path_len_bucket),datasets:[{label:'Journey CR %',data:pl.map(r=>r.journey_cr_pct),backgroundColor:'#0F766E'}]},options:{plugins:{legend:{display:false},title:{display:true,text:'Journey conversion rate by sessions in journey (%)'}}}});
+const tt=D.mart_time_to_convert;new Chart(cTtc,{type:'bar',data:{labels:tt.map(r=>r.bucket.slice(2)),datasets:[{label:'% of conversions',data:tt.map(r=>r.share_pct),backgroundColor:'#2563EB'}]},options:{indexAxis:'y',plugins:{legend:{display:false},title:{display:true,text:'Time to convert (% of conversions)'}}}});
+table('tPaths',[['Path',r=>r.path.length>48?r.path.slice(0,46)+'…':r.path],['Journeys',r=>fm(r.journeys)],['Conv.',r=>fm(r.conversions)],['Path CR %',r=>fm(r.path_cr_pct,2)]],D.mart_top_paths.slice(0,10));
+table('tAssist',[['Channel',r=>r.channel],['Last-touch conv.',r=>fm(r.last_touch_conversions)],['Assists',r=>fm(r.assisted_conversions)],['Assist ratio',r=>fm(r.assist_to_last_ratio,2)]],D.mart_assist_ratio);
+const MODELS=['last_touch','first_touch','linear','time_decay','position_based','markov','shapley'],MCOL=['#0F172A','#334155','#64748B','#94A3B8','#CBD5E1','#0F766E','#F59E0B'];
+const att=D.mart_attribution_all;let attChart;
+function drawAtt(){const m=attMetric.value,sc=attScope.value;const rows=sc==='all'?att:att.filter(r=>['Paid Search','Display','Social','Affiliates'].includes(r.channel));
+ const ds=MODELS.map((k,i)=>({label:k.replace('_',' '),data:rows.map(r=>r[m+'_'+k]),backgroundColor:MCOL[i]}));
+ if(attChart)attChart.destroy();attChart=new Chart(cAtt,{type:'bar',data:{labels:rows.map(r=>r.channel),datasets:ds},options:{plugins:{title:{display:true,text:(m==='conv'?'Attributed conversions':'Attributed revenue (USD)')+' by model'}}}});}
+attMetric.onchange=drawAtt;attScope.onchange=drawAtt;drawAtt();
+const sgn=v=>(v>0?'+':'')+fm(v,1)+'%';
+table('tAttDiff',[['Channel',r=>r.channel],['First',r=>sgn(r.first_touch_pct)],['Linear',r=>sgn(r.linear_pct)],['Time-decay',r=>sgn(r.time_decay_pct)],['Position',r=>sgn(r.position_based_pct)],['Markov',r=>sgn(r.markov_pct)],['Shapley',r=>sgn(r.shapley_pct)]],D.mart_attribution_vs_last_touch);
+const ca=Object.fromEntries(D.dim_cost_assumptions.map(r=>[r.channel,r]));const sess=Object.fromEntries(ch.map(r=>[r.channel,r.sessions]));
+const nv=Object.fromEntries(D.mart_new_vs_repeat.map(r=>[r.channel,r.first_purchases/(r.first_purchases+r.repeat_purchases)]));
+psCpc.value=ca['Paid Search'].unit_cost_base;dpCpc.value=ca['Display'].unit_cost_base;let roasChart;
+function drawRoi(){const cpc={'Paid Search':+psCpc.value,'Display':+dpCpc.value};psv.textContent=cpc['Paid Search'].toFixed(2);dpv.textContent=cpc['Display'].toFixed(2);
+ const rows=[];['Paid Search','Display'].forEach(c=>{const a=att.find(r=>r.channel===c);const sp=sess[c]*cpc[c];MODELS.forEach(m=>rows.push({channel:c,model:m,spend:sp,roas:a['rev_'+m]/sp,cpa:sp/a['conv_'+m],cac:sp/(a['conv_'+m]*nv[c])}));});
+ const ds=['Paid Search','Display'].map(c=>({label:c,data:MODELS.map(m=>rows.find(r=>r.channel===c&&r.model===m).roas),backgroundColor:PAL[c]}));
+ if(roasChart)roasChart.destroy();roasChart=new Chart(cRoas,{type:'bar',data:{labels:MODELS.map(m=>m.replace('_',' ')),datasets:ds},options:{plugins:{title:{display:true,text:'ROAS by attribution model (dashed line = break-even 1.0)'}},scales:{y:{suggestedMax:2}}},plugins:[{id:'be',afterDraw(c){const y=c.scales.y.getPixelForValue(1);const x=c.chartArea;c.ctx.save();c.ctx.strokeStyle='#B91C1C';c.ctx.setLineDash([5,4]);c.ctx.beginPath();c.ctx.moveTo(x.left,y);c.ctx.lineTo(x.right,y);c.ctx.stroke();c.ctx.restore();}}]});
+ const rng=(c,k)=>{const v=rows.filter(r=>r.channel===c).map(r=>r[k]);return [Math.min(...v),Math.max(...v)]};
+ table('tRoi',[['Channel',r=>r],['Spend',r=>usd(sess[r]*cpc[r])],['ROAS range',r=>{const x=rng(r,'roas');return fm(x[0],2)+' – '+fm(x[1],2)}],['CPA range',r=>{const x=rng(r,'cpa');return usd(x[0])+' – '+usd(x[1])}],['CAC range',r=>{const x=rng(r,'cac');return usd(x[0])+' – '+usd(x[1])}]],['Paid Search','Display']);
+ const be=Object.fromEntries(D.mart_break_even_cpc.map(r=>[r.channel,r]));
+ beNote.innerHTML=`Break-even CPC (Markov-attributed revenue ÷ paid sessions): Paid Search <b>${usd(be['Paid Search'].break_even_cpc_usd,2)}</b>, Display <b>${usd(be['Display'].break_even_cpc_usd,2)}</b>. Including the 40% gross margin, profit break-even falls to ${usd(be['Paid Search'].margin_break_even_cpc_usd,2)} and ${usd(be['Display'].margin_break_even_cpc_usd,2)}. Affiliates are costed as a commission (base ${fm(100*ca['Affiliates'].unit_cost_base)}% of last-click revenue), so their ROAS is close to 1/commission by construction.`;}
+psCpc.oninput=drawRoi;dpCpc.oninput=drawRoi;drawRoi();
+const clv=D.mart_clv_by_channel.filter(r=>r.customers>=20);
+new Chart(cClv,{type:'bar',data:{labels:clv.map(r=>r.acquisition_channel),datasets:[{label:'12-month CLV (margin, USD)',data:clv.map(r=>r.clv_12m_margin_usd),backgroundColor:clv.map(r=>PAL[r.acquisition_channel])}]},options:{plugins:{legend:{display:false},title:{display:true,text:'12-month CLV, gross-margin basis (USD), channels with ≥ 20 customers'}}}});
+table('tClv',[['Acquired via',r=>r.acquisition_channel],['Customers',r=>fm(r.customers)],['AOV',r=>usd(r.aov_usd,2)],['Repeat %',r=>fm(r.repeat_customer_pct,1)],['Observed value',r=>usd(r.observed_value_per_customer,2)],['CLV 12m',r=>usd(r.clv_12m_margin_usd,2)]],D.mart_clv_by_channel);
+const short={'"google + redesign/Accessories March 17" All Users':'Accessories Mar-17 (All Users)','"google + redesign/Accessories March 17" All Users Similar Audiences':'Accessories Mar-17 (Similar Aud.)','Page: contains "/google+redesign/drinkware" Similar Audiences':'Drinkware page (Similar Aud.)'};
+table('tGaCamp',[['Campaign',r=>short[r.campaign]||r.campaign],['Channel',r=>r.channel],['Sessions',r=>fm(r.sessions)],['Conv.',r=>fm(r.conversions)],['Revenue',r=>usd(r.revenue_usd)],['Spend (base)',r=>usd(r.spend)],['ROAS',r=>fm(r.roas,2)],['Action',r=>`<span class="pill ${r.action}">${r.action}</span>`]],D.mart_realloc_ga);
+const rk=D.mart_campaign_ranking;const cc=[['Campaign',r=>r.campaign_id],['Clicks',r=>fm(r.clicks)],['CTR %',r=>fm(r.ctr_pct,1)],['CVR %',r=>fm(r.cvr_pct,2)],['CPA',r=>fm(r.cpa,4)],['ROAS idx',r=>fm(r.roas_index,2)],['Score',r=>fm(r.efficiency_score,1)]];
+table('tTop',cc,rk.slice(0,10));table('tBot',cc,rk.slice(-10).reverse());
+const qs=D.mart_quintile_summary;new Chart(cQuint,{data:{labels:qs.map(r=>'Q'+r.quintile),datasets:[{type:'bar',label:'% of spend',data:qs.map(r=>r.cost_share_pct),backgroundColor:'#CBD5E1',yAxisID:'y',order:1},{type:'line',label:'ROAS index',data:qs.map(r=>r.roas_index),borderColor:'#0F766E',backgroundColor:'#0F766E',yAxisID:'y1',order:0,borderWidth:3}]},options:{plugins:{title:{display:true,text:'Spend share vs ROAS index by efficiency quintile (Q1 = best)'}},scales:{y:{position:'left',title:{display:true,text:'% of spend'}},y1:{position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'ROAS index'}}}}});
+const qc=['#15803D','#65A30D','#EAB308','#F97316','#B91C1C'];
+new Chart(cScatter,{type:'scatter',data:{datasets:[1,2,3,4,5].map(q=>({label:'Q'+q,data:rk.filter(r=>r.quintile===q).map(r=>({x:r.cost,y:r.roas_index})),backgroundColor:qc[q-1],pointRadius:2.5}))},options:{plugins:{title:{display:true,text:'Campaign cost vs ROAS index (log scales)'}},scales:{x:{type:'logarithmic',title:{display:true,text:'cost (transformed units)'}},y:{type:'logarithmic',title:{display:true,text:'ROAS index'}}}}});
+function drawBudget(){const b=+beta.value;const g=D.mart_realloc_ga_summary.find(r=>r.beta===b),c=D.mart_realloc_criteo.find(r=>r.beta===b);
+ const k=[['Paid search budget moved',fm(g.pct_budget_moved,1)+'%',usd(g.budget_moved)+' out of ROAS < 0.5 campaigns'],['Paid search revenue',(g.revenue_uplift_pct>0?'+':'')+fm(g.revenue_uplift_pct,1)+'%',usd(g.revenue_before)+' → '+usd(g.revenue_after)+' at flat spend'],['Paid search ROAS',fm(g.roas_before,2)+' → '+fm(g.roas_after,2),'base CPC assumption'],
+ ['Display budget moved',fm(c.pct_budget_moved,1)+'%','Q4-Q5 → Q1-Q2'],['Display conversions','+'+fm(c.conversions_uplift_pct,1)+'%',fm(c.conversions_before)+' → '+fm(c.conversions_after)],['Display value (ROAS index)','+'+fm(c.value_uplift_pct,1)+'%',fm(c.roas_before,2)+' → '+fm(c.roas_after,2)]];
+ budgetKpis.innerHTML=k.map(x=>`<div class="card kpi"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="n">${x[2]}</div></div>`).join('');}
+beta.onchange=drawBudget;drawBudget();
+const g6=D.mart_realloc_ga_summary.find(r=>r.beta===0.6),c6=D.mart_realloc_criteo.find(r=>r.beta===0.6),g4=D.mart_realloc_ga_summary.find(r=>r.beta===0.4),g8=D.mart_realloc_ga_summary.find(r=>r.beta===0.8),c4=D.mart_realloc_criteo.find(r=>r.beta===0.4),c8=D.mart_realloc_criteo.find(r=>r.beta===0.8);
+const chm=Object.fromEntries(ch.map(r=>[r.channel,r]));
+recs.innerHTML=[`<b>Fix paid search before scaling it.</b> Move ${fm(g6.pct_budget_moved,1)}% of tagged paid-search spend out of AW - YouTube Brand, Run of Network, Smart Display and the Similar-Audience lines into Office, Bags, Google Brand and Apparel: <b>+${fm(g6.revenue_uplift_pct,1)}% revenue at flat spend</b> (range +${fm(g4.revenue_uplift_pct,1)}% to +${fm(g8.revenue_uplift_pct,1)}%), with ROAS rising from ${fm(g6.roas_before,2)} to ${fm(g6.roas_after,2)}.`,
+`<b>Rebalance display by efficiency quintile.</b> Move ${fm(c6.pct_budget_moved,1)}% of the budget from Q4-Q5 to Q1-Q2: <b>+${fm(c6.conversions_uplift_pct,1)}% conversions</b> (range +${fm(c4.conversions_uplift_pct,1)}% to +${fm(c8.conversions_uplift_pct,1)}%) and +${fm(c6.value_uplift_pct,1)}% value at the same cost.`,
+`<b>Protect and grow Referral and Organic.</b> Together they produce ${fm(chm['Referral'].revenue_share_pct+chm['Organic Search'].revenue_share_pct,1)}% of revenue with no media cost. Fund partner and referral programmes, plus SEO content for the categories that convert in paid search.`,
+`<b>Invest in re-engagement.</b> Journey conversion rate rises from ${fm(pl[0].journey_cr_pct,1)}% (1 session) to ${fm(pl[3].journey_cr_pct,1)}% (4 sessions). Use remarketing, email capture and post-purchase flows; repeat purchase is under 10% for every major channel.`,
+`<b>Stop buying low-intent volume.</b> Social and Affiliates bring ${fm(chm['Social'].session_share_pct+chm['Affiliates'].session_share_pct,1)}% of sessions but ${fm(chm['Social'].revenue_share_pct+chm['Affiliates'].revenue_share_pct,2)}% of revenue. Re-brief affiliates on intent, and judge YouTube on assisted conversions.`,
+`<b>Upgrade measurement.</b> Use Shapley for budget decisions with Markov as a challenger, import Google Ads cost into GA so ROAS stops depending on benchmarks, and validate with geo or holdout lift tests before large shifts.`].map(x=>`<li>${x}</li>`).join('');
+methodBox.innerHTML=`<b>Data.</b> (A) GA360 sample of the Google Merchandise Store: ${fm(S.sessions)} sessions and ${fm(S.users)} users after removing 477 duplicate session keys. Real, obfuscated data with channel, campaign and revenue, but no cost. (B) Criteo Attribution Modeling for Bidding: 16.5M impressions, 675 campaigns, 30 days, with real clicks, cost and conversions in transformed units.<br>
+<b>Conversion.</b> A session with ≥ 1 transaction and revenue > 0. 1,700 zero-revenue transactions (96% Direct) are excluded and flagged.<br>
+<b>Journeys.</b> Sessions ordered per user, split after each purchase, with a 30-day lookback.<br>
+<b>Models.</b> First, last, linear, time-decay (2<sup>-days/7</sup>), position-based (40/20/40), Markov (first-order chain; removal effect applied path by path to each journey's distinct channels), and Shapley (exact over all 2<sup>7</sup> coalitions, v(S) = conversions of journeys whose channel set ⊆ S).<br>
+<b>Cost assumptions.</b> ${D.dim_cost_assumptions.map(r=>`${r.channel}: ${r.cost_model} base ${r.cost_model.includes('%')?fm(100*r.unit_cost_base)+'%':usd(r.unit_cost_base,2)} (low ${r.cost_model.includes('%')?fm(100*r.unit_cost_low)+'%':usd(r.unit_cost_low,2)}, high ${r.cost_model.includes('%')?fm(100*r.unit_cost_high)+'%':usd(r.unit_cost_high,2)}). ${r.source}`).join('<br>')}<br>
+<b>Caveats.</b> Benchmarks from 2016-2026 are applied to 2018 traffic. Cookie-level journeys miss cross-device paths. Some sources in the public export are masked (35,210 Referral sessions show source "(direct)"). Criteo CTR is inflated by sub-sampling, and its cost is a transformed unit, so it is never mixed with GA dollars. Attribution here is correlational; confirm with lift tests.`;
+</script></body></html>

@@ -1,0 +1,6 @@
+.venv/
+data/
+deck/png/
+__pycache__/
+.ipynb_checkpoints/
+*.pyc

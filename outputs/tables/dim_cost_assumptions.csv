@@ -1,0 +1,4 @@
+channel,cost_model,unit_cost_low,unit_cost_base,unit_cost_high,source
+Paid Search,CPC,0.66,1.31,2.32,"base: median DTC search CPC $1.31 (Top Growth Marketing, 2026); low: $0.66 WordStream Shopping avg (2019); high: $2.32 WordStream all-industry search avg (2016) - all as summarised at photta.app/blog/google-ads-cost"
+Display,CPC-equivalent,0.28,0.55,2.64,"base: $2.54 GDN CPM / 0.46% display CTR = $0.55 (admanage.ai/blog/google-display-network-cpm); low: base x 0.5 (analyst); high: $2.64 WordStream display CPC, apparel (wordstream.com/blog/display-video-ads-benchmarks)"
+Affiliates,commission % of revenue,0.05,0.1,0.15,ANALYST ASSUMPTION: typical affiliate commission band 5-15% of attributed revenue

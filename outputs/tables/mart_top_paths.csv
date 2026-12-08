@@ -1,0 +1,26 @@
+path,journeys,conversions,path_cr_pct,revenue_usd,revenue_per_conversion
+Organic Search,128238,921.0,0.718,66550.02,72.26
+Referral,24503,884.0,3.608,94522.96,106.93
+Referral > Referral,4871,460.0,9.444,50357.45,109.47
+Direct,44857,395.0,0.881,31908.69,80.78
+Organic Search > Organic Search,13165,282.0,2.142,33134.15,117.5
+Referral > Referral > Referral,1747,214.0,12.25,28473.09,133.05
+Organic Search > Organic Search > Organic Search,3437,140.0,4.073,15535.04,110.96
+Direct > Direct,5297,127.0,2.398,38460.73,302.84
+Referral > Referral > Referral > Referral,745,108.0,14.497,15706.97,145.43
+Paid Search,7225,85.0,1.176,5129.31,60.34
+Organic Search > Organic Search > Organic Search > Organic Search,1262,59.0,4.675,7783.76,131.93
+Referral > Referral > Referral > Referral > Referral,339,59.0,17.404,15983.49,270.91
+Direct > Direct > Direct,1666,52.0,3.121,6962.17,133.89
+Organic Search > Referral,1025,48.0,4.683,6049.83,126.04
+Direct > Referral,796,31.0,3.894,3262.92,105.26
+Direct > Direct > Direct > Direct,602,27.0,4.485,5701.31,211.16
+Organic Search > Organic Search > Organic Search > Organic Search > Organic Search,601,26.0,4.326,9057.77,348.38
+Paid Search > Paid Search,702,22.0,3.134,2075.8,94.35
+Referral > Organic Search,586,22.0,3.754,2926.71,133.03
+Referral > Referral > Referral > Referral > Referral > Referral,164,22.0,13.415,5712.86,259.68
+Display,3802,21.0,0.552,2369.87,112.85
+Organic Search > Paid Search,394,20.0,5.076,1138.44,56.92
+Organic Search > Organic Search > Organic Search > Organic Search > Organic Search > Organic Search,326,19.0,5.828,1665.97,87.68
+Direct > Organic Search,1363,19.0,1.394,1735.95,91.37
+Direct > Referral > Referral,244,16.0,6.557,1618.32,101.14

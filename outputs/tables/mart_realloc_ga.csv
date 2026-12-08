@@ -1,0 +1,13 @@
+campaign,channel,sessions,conversions,revenue_usd,spend,roas,action,new_spend,projected_revenue
+AW - Office,Paid Search,1209,35.0,4685.17,1583.79,2.96,Scale,3189.44,7130.75
+AW - Bags,Paid Search,1380,45.0,3298.55,1807.8,1.82,Scale,3640.55,5020.34
+AW - Google Brand,Paid Search,1062,32.0,2480.25,1391.22,1.78,Scale,2801.64,3774.9
+AW - Apparel,Paid Search,1228,27.0,2846.06,1608.68,1.77,Scale,3239.56,4331.65
+"""google + redesign/Accessories March 17"" All Users",Paid Search,149,2.0,292.48,195.19,1.5,Optimise,195.19,292.48
+AW - Drinkware,Paid Search,229,8.0,323.81,299.99,1.08,Optimise,299.99,323.81
+AW - Accessories,Paid Search,161,1.0,43.92,210.91,0.21,Cut,42.18,16.72
+"Page: contains ""/google+redesign/drinkware"" Similar Audiences",Paid Search,161,1.0,34.91,210.91,0.17,Cut,42.18,13.29
+AW - YouTube Brand,Paid Search,4801,9.0,366.02,6289.31,0.06,Cut,1257.86,139.36
+Run of Network Line Item,Paid Search,619,0.0,0.0,810.89,0.0,Cut,162.18,0.0
+"""google + redesign/Accessories March 17"" All Users Similar Audiences",Paid Search,244,0.0,0.0,319.64,0.0,Cut,63.93,0.0
+Smart Display Campaign,Display,469,0.0,0.0,257.95,0.0,Cut,51.59,0.0

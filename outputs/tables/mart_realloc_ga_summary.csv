@@ -1,0 +1,4 @@
+beta,spend_before,spend_after,budget_moved,pct_budget_moved,conversions_before,conversions_after,revenue_before,revenue_after,revenue_uplift_pct,roas_before,roas_after
+0.4,14986.28,14986.29,6479.69,43.2,160.0,199.7,14371.17,18461.04,28.5,0.96,1.23
+0.6,14986.28,14986.29,6479.69,43.2,160.0,225.7,14371.17,21043.3,46.4,0.96,1.4
+0.8,14986.28,14986.29,6479.69,43.2,160.0,256.4,14371.17,24041.0,67.3,0.96,1.6
